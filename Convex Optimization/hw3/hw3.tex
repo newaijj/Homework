@@ -247,13 +247,42 @@ f(x_t) - \min_{x^*} f(x^*) \leq O\bigl(e^{-\mu \frac{t}{L}}\bigr).
 
 \solution
 
+A.
+
 For a univariate function $f$, from Taylor's theorem, $f(y) = f(x) + f'(x)(x-y) + \frac{1}{2}f''(\xi)(x-y)^2$ for some $\xi\in [x,y]$.
 If we can bound the absolute value of $f''(\xi)$ for $\xi\in \reals$, we have shown that $f$ is $L$-smooth for appropriate $L$.
 
-Consider the function $f(x) = x^2 + 3\sin^2x$. We have that $f'(x) = 2x + 3\sin 2x$ and $f''(x) = 2 + 6 \cos 2x $.
-Since $f''(x)\in [-4,8]$, $f$ is $L$-smooth for appropriate $L$.
+Consider the function $f(x) = x^2 + \alpha\sin^2x$ for some constant $\alpha>0$. We have that $f'(x) = 2x + \alpha\sin 2x$ and $f''(x) = 2 + 2\alpha \cos 2x $.
+Since $f''(x)\in [2-2\alpha,2+2\alpha]$, $f$ is $L$-smooth for appropriate $L$.
 
+The minimizer of this function is $x=0$. 
+Note that $\sin^2(x)\leq x^2$, so 
+\begin{align*}
+    f(x) - \min_{x^*}f(x^*) \leq (1+\alpha)x^2.
+\end{align*}
+The function $f$ is even, so it suffices to prove the condition over $x\geq 0$.
+When $0\leq x < \pi/2$, $\sin^2x$ is increasing, so $\|\nabla f(x)\|^2\leq |\frac{d}{dx}x^2|^2 \leq x^2$, so choosing $\mu$ such that $1/2\mu > (1+\alpha)$ suffices.
+For $x\geq \pi/2$, since $|\sin2x |\leq 1$, $f'(x)\geq 2x - \alpha$.
+Selecting $\alpha < \pi/2$ gives $f'(x)\geq x$, so the condition holds for sufficiently small $\mu$.
 
+This function is not convex because for $\alpha >1$, at $\pi/2$, the second derivative $f''(\pi/2)<0$.
+
+B.
+
+Since $f$ is $L$-smooth, by the Descent Lemma (Lemma 76 of the notes), for $\eta = 1/L$, we have that $f(x_{t+1})\leq f(x_t) - \|\nabla f(x_t)\|^2/2L$.
+% Rearranging, we get $\|\nabla f(x_t)\|^2 \leq 2L(f(x_t) - f(x_{t+1}))$.
+The rest of the proof is similar to the proof if we had $\mu$-strong convexity:
+
+\begin{align*}
+    f(x_{t}) - \min_{x^*}f(x^*) & \leq f(x_{t-1}) - \min_{x^*}f(x^*) - \|\nabla f(x_t)\|^2/2L \\
+    &\leq f(x_{t-1}) - \min_{x^*}f(x^*) - \frac{\mu}{L} (f(x_{t-1}) - \min_{x^*}f(x^*))\\
+    &\leq (1-\frac{\mu}{L})(f(x_{t-1}) - \min_{x^*}f(x^*)).
+\end{align*}
+This gives 
+\begin{align*}
+    f(x_{t}) - \min_{x^*}f(x^*) \leq (1-\frac{\mu}{L})^t (f(x_0)- \min_{x^*}f(x^*)) \leq e^{\frac{-t\mu}{L}}(f(x_0)- \min_{x^*}f(x^*)),
+\end{align*}
+which is the desired claim.
 
 \begin{enumerate}[resume=q]
 \item \textbf{Small Grad Bounds (10 points)}
@@ -280,6 +309,86 @@ This means whenever there is a point with zero net loss, we get constant regret,
 
 \solution
 
+A. 
+
+Following the first step of the proof of nonadaptive online gradient descent (Theorem 84 in the notes), we have
+\begin{align}\label{eq:1}
+    f_t(x_t) - f_t(x^*) \leq \frac{\left\|x_t- x^*\right\|^2 -\left\|x_{t+1} - x^*\right\|^2}{2\eta_t} + \frac{\eta_t}{2}\left\|\nabla f_t(x_t)\right\|^2.
+\end{align}
+
+Let $S_t := \sqrt{\sum_{s=1}^t \|\nabla f_s(x_s)\|^2}$.
+We use the step size $\eta_t = D/S_t$.
+
+Fix any $x^* \in K$. Summing \eqref{eq:1} over $t$,
+\[
+\sum_{t=1}^T \bigl(f_t(x_t) - f_t(x^*)\bigr) \leq \underbrace{\sum_{t=1}^T \frac{\|x_t - x^*\|^2 - \|x_{t+1} - x^*\|^2}{2\eta_t}}_{(\mathrm{I})} + \underbrace{\sum_{t=1}^T \frac{\eta_t}{2}\|\nabla f_t(x_t)\|^2}_{(\mathrm{II})}.
+\]
+
+\emph{Term (I).} Regrouping the sum by $\|x_t - x^*\|^2$, with the convention $1/\eta_0 := 0$,
+\begin{align*}
+(\mathrm{I}) &= \sum_{t=1}^T \|x_t - x^*\|^2 \left(\frac{1}{2\eta_t} - \frac{1}{2\eta_{t-1}}\right) - \frac{\|x_{T+1} - x^*\|^2}{2\eta_T} \\
+&\leq D^2 \sum_{t=1}^T \left(\frac{1}{2\eta_t} - \frac{1}{2\eta_{t-1}}\right) = \frac{D^2}{2\eta_T} = \frac{D S_T}{2}.
+\end{align*}
+The inequality uses that each bracket is nonnegative, as $\eta_t$ is nonincreasing, and that $\|x_t - x^*\| \leq D$, as $x_t, x^* \in K$.
+
+\emph{Term (II).} Let $S_0 := 0$. For every $t$,
+\[
+\|\nabla f_t(x_t)\|^2 = S_t^2 - S_{t-1}^2 = (S_t - S_{t-1})(S_t + S_{t-1}) \leq 2S_t(S_t - S_{t-1}),
+\]
+so $\|\nabla f_t(x_t)\|^2 / S_t \leq 2(S_t - S_{t-1})$. The right-hand side telescopes, giving
+\[
+(\mathrm{II}) = \frac{D}{2}\sum_{t=1}^T \frac{\|\nabla f_t(x_t)\|^2}{S_t} \leq \frac{D}{2}\cdot 2S_T = D S_T.
+\]
+
+Combining the two terms, $\sum_{t=1}^T \bigl(f_t(x_t) - f_t(x^*)\bigr) \leq \frac{3}{2} D S_T$ for every $x^* \in K$, in particular for the minimizer of $\sum_{t=1}^T f_t$ over $K$. Therefore
+\[
+\mathrm{Regret} \leq \frac{3}{2} D \sqrt{\sum_{t=1}^T \|\nabla f_t(x_t)\|^2} = O\left(D\sqrt{\sum_{t=1}^T \|\nabla f_t(x_t)\|^2}\right).
+\]
+
+% Earlier draft (eta_t = sqrt(D)/S_T, induction), superseded below:
+% Given the choice $\eta_t =  \frac{\sqrt{D}}{S_T}$, we show via induction that $\sum_{t=1}^T (f_t(x_t) - f_t(x^*))\leq \left(\|x_1-x^*\|^2 - \left\|x_{T+1} - x^*\right\|^2 + D\right)\left(\frac{1}{2\sqrt{D}}S_T\right)$, which completes the proof.
+% When $T=1$, \eqref{eq:1} gives:
+% \begin{align*}
+%     f_1(x_1) - f_1(x^*) &\leq \frac{\left\|x_1- x^*\right\|^2 -\left\|x_{2} - x^*\right\|^2}{2\eta_1} + \frac{\eta_1}{2}\left\|\nabla f_1(x_1)\right\|^2 \\
+%     & = \frac{\left\|x_1- x^*\right\|^2 -\left\|x_{2} - x^*\right\|^2}{2\eta_1} + \frac{\eta_1}{2}S_1^2 \\
+%     &= (\left\|x_1- x^*\right\|^2 -\left\|x_{2} - x^*\right\|^2 + D) (\frac{1}{2\sqrt{D}}S_1).
+% \end{align*}
+%
+% For $T+1$:
+% \begin{align*}
+%     \sum_{t=1}^{T+1} (f_t(x_t) - f_t(x^*)) &= \sum_{t=1}^{T} (f_t(x_t) - f_t(x^*)) + (f_{T+1}(x_{T+1}) - f_{T+1}(x^*)) \\
+%     &\leq \left(\|x_1-x^*\|^2 - \left\|x_{T+1} - x^*\right\|^2 + D\right)\left(\frac{1}{2\sqrt{D}}S_T\right) \\
+%     &\ \ + (\left\|x_{T+1}- x^*\right\|^2 -\left\|x_{2} - x^*\right\|^2 + D) (\frac{1}{2\sqrt{D}}\left\|\nabla f_{T+1}(x_{T+1})\right\|) \\
+%     &\leq 
+% \end{align*}
+% since $S_T< S_{T+1}$ and 
+
+B.
+
+Let $x^*_t = \argmin_{x} f_t(x)$.
+From part A of Q1, we have that $\left\|\nabla f_t(x_t)\right\|^2 \leq 2L(f_t(x_t)- f_t(x^*_t)) \leq 2L f_t(x_t)$.
+The regret bound above thus gives 
+\[
+R:=\mathrm{Regret} \leq \frac{3}{2} D \sqrt{2L \sum_{t=1}^T f_t(x_t)} .
+\]
+Rearranging gives:
+\[
+\frac{2}{9}\frac{R^2}{D^2L} \leq \sum_{t=1}^T f_t(x_t) = R+\sum_{t=1}^T f_t(x^*).
+\]
+Rearranging and completing the square:
+\begin{align*}
+  R^2- \frac{9LD^2}{2}R + (\frac{3}{2}LD^2)^2\leq \frac{9LD^2}{2} \sum_{t=1}^T f_t(x^*) + (\frac{3}{2}LD^2)^2\\
+\Rightarrow  R\leq \sqrt{\frac{9LD^2}{2} \sum_{t=1}^T f_t(x^*) + (\frac{3}{2}LD^2)^2} + \frac{3}{2}LD^2 \\
+\Rightarrow R = O\left(\sqrt{LD^2\sum_{t=1}^T f_t(x^*)} + LD^2\right).
+\end{align*}
+
+
+% It suffices to bound $S_T$ by $O(\sqrt{L\left(\min_{x^* \in K} \sum_{t=1}^T f_t(x^*)\right)}+ LD)$.
+
+% From part A of the first question, we have that
+% \[
+%     \|\nabla f_t(x_t)\|^2\leq 2L(f_t(x_t)-f_t(x^*))
+% \]
 
 
 \end{document}

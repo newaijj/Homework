@@ -1,0 +1,320 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx} % Required for inserting images
+\usepackage{tikz}
+\usepackage{amsthm,amsmath,amssymb}
+\usepackage{dsfont}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{xcolor}
+\usepackage{soul}
+\usepackage{enumitem}
+
+
+% Theorems
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{claim}[theorem]{Claim}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{observation}[theorem]{Observation}
+
+
+\newcommand{\reals}{\mathbb{R}}
+\newcommand{\Span}{\mathrm{span}}
+\newcommand{\coreq}{\mathrm{coreq}}
+
+\newcommand{\calA}{\mathcal{A}}
+\newcommand{\calB}{\mathcal{B}}
+\newcommand{\calC}{\mathcal{C}}
+\newcommand{\calD}{\mathcal{D}}
+\newcommand{\calE}{\mathcal{E}}
+\newcommand{\calF}{\mathcal{F}}
+\newcommand{\calG}{\mathcal{G}}
+\newcommand{\calH}{\mathcal{H}}
+\newcommand{\calI}{\mathcal{I}}
+\newcommand{\calJ}{\mathcal{J}}
+\newcommand{\calK}{\mathcal{K}}
+\newcommand{\calL}{\mathcal{L}}
+\newcommand{\calM}{\mathcal{M}}
+\newcommand{\calN}{\mathcal{N}}
+\newcommand{\calO}{\mathcal{O}}
+\newcommand{\calP}{\mathcal{P}}
+\newcommand{\calQ}{\mathcal{Q}}
+\newcommand{\calR}{\mathcal{R}}
+\newcommand{\calS}{\mathcal{S}}
+\newcommand{\calT}{\mathcal{T}}
+\newcommand{\calU}{\mathcal{U}}
+\newcommand{\calV}{\mathcal{V}}
+\newcommand{\calW}{\mathcal{W}}
+\newcommand{\calX}{\mathcal{X}}
+\newcommand{\calY}{\mathcal{Y}}
+\newcommand{\calZ}{\mathcal{Z}}
+
+\newcommand{\bfa}{\mathbf{a}}
+\newcommand{\bfb}{\mathbf{b}}
+\newcommand{\bfc}{\mathbf{c}}
+\newcommand{\bfd}{\mathbf{d}}
+\newcommand{\bfe}{\mathbf{e}}
+\newcommand{\bff}{\mathbf{f}}
+\newcommand{\bfg}{\mathbf{g}}
+\newcommand{\bfh}{\mathbf{h}}
+\newcommand{\bfi}{\mathbf{i}}
+\newcommand{\bfj}{\mathbf{j}}
+\newcommand{\bfk}{\mathbf{k}}
+\newcommand{\bfl}{\mathbf{l}}
+\newcommand{\bfm}{\mathbf{m}}
+\newcommand{\bfn}{\mathbf{n}}
+\newcommand{\bfo}{\mathbf{o}}
+\newcommand{\bfp}{\mathbf{p}}
+\newcommand{\bfq}{\mathbf{q}}
+\newcommand{\bfr}{\mathbf{r}}
+\newcommand{\bfs}{\mathbf{s}}
+\newcommand{\bft}{\mathbf{t}}
+\newcommand{\bfu}{\mathbf{u}}
+\newcommand{\bfv}{\mathbf{v}}
+\newcommand{\bfw}{\mathbf{w}}
+\newcommand{\bfx}{\mathbf{x}}
+\newcommand{\bfy}{\mathbf{y}}
+\newcommand{\bfz}{\mathbf{z}}
+
+\newcommand{\cost}{\mathrm{COST}}
+\newcommand{\ALG}{\mathrm{ALG}}
+\newcommand{\OPT}{\mathrm{OPT}}
+\newcommand{\Flow}{\textsc{Flow}}
+\newcommand{\ouralg}{\textsc{LineTracker}}
+
+\newcommand{\EE}{\mathbb{E}}
+
+\newcommand{\interval}[1]{\lfloor #1 \rceil}
+\newcommand{\off}{\mathrm{off}}
+\newcommand{\on}{\mathrm{on}}
+\newcommand{\org}{\mathrm{org}}
+\newcommand{\rel}{\mathrm{rel}}
+\newcommand{\dis}[1]{#1}
+\newcommand{\new}{\mathrm{new}}
+
+\newcommand{\solution}{\medskip\noindent\textbf{Solution.}\par\medskip}
+
+\newcommand{\Var}{\mathrm{Var}}
+
+\usepackage[hidelinks]{hyperref}
+\usepackage{cleveref}
+
+
+\title{47-836: Network Optimization II \\ Homework 5}
+\author{Poon Tze-Yang}
+\date{November 2026}
+
+
+\begin{document}
+
+\maketitle
+
+Make your solutions concise and formal. Your goal is to convince me that you know the solutions. You should typeset your solutions in Latex. Please submit on Canvas.
+
+\begin{enumerate}[series=q]
+\item Consider the maximum $k$ converge problem where there is a university $U$ of $n$ items and a collection $\calS$ of subsets of the universe. The goal is to select $k$ sets that cover the most number of \emph{unique} elements in $U$. Consider the following linear program relaxation. There is a variable $x_S$ for each set $S$. This states if we pick the set $S$ in the solution or not. There is a variables $y_e$. This says that we cover $e$ or not with some chosen set.
+
+The objective says how many elements are covered. The first constraint states that to cover an element you must pick sets that the elements are in. The second constraint says that you pick at most $k$ sets.
+\begin{align*}
+\max \sum_{e \in U} y_e & \\
+\sum_{S : e \in S} x_S &\geq y_e && \forall e \in U \\
+\sum_{S \in U} x_S &\leq k \\
+x_S &\geq 0 && \forall S \\
+x_e &\geq 0 && \forall e \in U
+\end{align*}
+Consider solving this linear program to optimality to get a fractional solution. Consider randomized rounding. That is, select each set $S$ with probably $x_S$ to get a solution $\calS$. Note $\calS$ may have more or less than $k$ sets. Show that the expected value of $|\cup_{S \in \calS} S|$ is at least a $1 - \frac{1}{e}$ factor of the optimal LP objective
+\end{enumerate}
+
+\solution
+
+(I think that the above formulation is missing the constraint that $x_S\leq 1$. This is necessary for the variables $x_S$ to be interpreted as probabilities.)
+
+Let $(x, y)$ be the optimal LP solution. Let $\calS^\OPT\subseteq \calS$ be the optimal integral solution.
+Define $x^\OPT, y^\OPT$ to be 
+\begin{align*}
+    x^\OPT_S = \mathds{1}_{S\in \calS^\OPT}, \quad y^\OPT_e = \sum_{S : e \in S} x^\OPT_S.
+\end{align*} 
+It can be readily verified that $(x^\OPT, y^\OPT)$ is a feasible solution that attains the objective value of the optimal integral solution.
+Therefore, $(x,y)$ achieve at least the same objective value.
+
+For each $e\in U$, let $T_e = \sum_{S : e \in S} x_S$.
+We claim that for all $e\in U$, 
+\begin{align} \label{eq:multilinear}
+    \left(1-\frac{1}{e}\right)T_e \leq \left(1 - e^{-T_e}\right).        
+\end{align}       
+Let $\ALG$ be the random set of elements covered by the algorithm. 
+By the independence of selecting each set, the probability that an element $e$ is not in $\ALG$ is equal to the product of the probabilities that each set $S$ such that $e\in S$ is selected.
+This gives
+\begin{align*}
+    \EE[|\ALG|] = \sum_{e\in U} \EE[\mathds{1}_{e\in\ALG}] = \sum_{e\in U} \left(1-\prod_{S : e\in S} (1-x_S)\right) \geq  \sum_{e\in U} \left(1- e^{-T}\right) \geq \left(1-\frac{1}{e}\right) T_e \geq \left(1-\frac{1}{e}\right)|\calS^\OPT|,
+\end{align*}
+where first the inequality uses that $1-T\leq e^{-T}$, the second inequality uses \eqref{eq:multilinear} and the third inequality uses that $(x,y)$ is the optimal solution to the LP.
+This proves the desired approximation ratio.
+
+It remains to show \eqref{eq:multilinear}. 
+Note that the function $f(z) = 1- e^{-z}$ is concave over $[0,1]$, and that $f(0) = 0$ and $f(1) = 1-1/e$.
+Therefore, the linear interpolation is always less than or equal to $f(z)$ over $[0,1]$, so $(1-1/e)T_e \leq f(T_e)$, since $T_e\in [0,1]$.
+This proves the claim and completes the proof.
+
+
+\begin{enumerate}[resume=q]
+\item Recall that in set cover there is a universe of elements $E$ and a collections of sets $\calS$. The goal is to choose the minimum number of sets from $\calS$ to cover each element in $E$. That is, if $S_1, S_2, \ldots S_k$ are the chosen sets then $\cup_{i \in [k]} S_i = E$ and the goal is to minimize $k$.
+
+Consider the following instance of set cover. There is an undirected graph $G(V,E)$. The universe of elements in set cover are the edges of $E$. The sets of the set cover instance are implicitly represented by $G$. One can choose a set $S \subset E$ to be in the set cover if $S$ is a forest (i.e.\ contains no cycles). We want to develop an $O(1)$ approximation algorithm for this problem.
+
+Consider the densest subgraph. This is defined as follows. It is the graph $G' = (V', E')$ maximizing $|E'|/|V'|$ where $V' \subseteq V$ and $E' \subseteq E$ is all edges between nodes in $V'$ in $E$. Let $\alpha = |E'|/|V'|$. It is known that the optimal solution for the above set cover instance is exactly $\alpha$ and it can be computed in polynomial time.
+
+Consider the following iterative procedure to construct a partition of the edges $X_v, X_{v'} \ldots$ Take the minimum degree vertex $v$ of $G$. Let $X_v$ be all of its adjacent edges in $G$. Delete $v$ and these edges. Recurse on the remaining graph.
+\begin{enumerate}
+\item Prove that $|X_v|$ is less than $O(\alpha)$ in each iteration of the above algorithm.
+\item Prove that for any $S \subseteq E$ of edges where $|S \cap X_v| \leq 1$ for any of the sets $X_v$ constructed then $S$ is a forest.
+\item Use the above to give an $O(1)$ approximation for this instance of set cover
+\end{enumerate}
+\end{enumerate}
+
+\solution
+
+a)
+
+Let $v'$ be the minimum degree vertex in $G'$.
+The average degree of a vertex in $G'$ is $2\alpha$, so $v'$ has degree at most $2\alpha$, and therefore also in $G$.
+Thus, $|X_v|$, which is the degree of the minimum degree vertex in $G$, is at most $2\alpha$.
+This proves the bound for the first $X_v$.
+
+The value $\alpha$ of the densest subgraph of graphs after the first iteration is no greater than that of the first graph, so the bound follows for all subsequent $X_{v'}$'s as well.
+
+b)
+
+If $S$ is empty, it is a forest. 
+Otherwise, consider each edge $xy\in S$.
+Each edge in $G$ is contained in some partition $X_v$, so without loss of generality let $x=v$.
+Since $|S\cap X_v|\leq 1$, $S$ contains exactly one edge incident to $v$, so $S$ cannot a cycle involving the edge $xy$.
+This is true for every edge in $S$, so $S$ does not contain a cycle (and is a forest).
+
+c)
+
+By repeatedly taking the edges around the minimum degree vertex we can partition the edges $E$ into partitions $X_v,\dots$ each of size at most $c\alpha$ for some universal constant $c$.
+By taking at most one edge from each set, we can partition $E$ into at most $c\alpha$ sets.
+By (b), these sets are all forests, which gives a $c\alpha$ solution.
+Since we are guaranteed that the optimal solution is of size $\alpha$, this gives an $O(1)$ approximation.
+
+
+\begin{enumerate}[resume=q]
+\item (Knapsack Cover Inequalities) In the Far-far-away country, there is a gas station with $n$ \emph{all-or-nothing} pump stations. That is, at pump $i$, you can buy exactly $s_i$ gallons of gas for $w_i$ dollars, and you get \emph{nothing} from the pump for less than $w_i$ dollars. To drive back to St.\ Louis, you need to collect at least $D$ gallons of gas, and your goal is to minimize the payment. For simplicity, all input parameters $s_i$, $w_i$, and $D$ are assumed to be non-negative integers. It is also assumed that $D$ is polynomially bounded by $n$, the number of stations. You can use each pump at most once.
+\begin{enumerate}
+\item Give a simple 2-approximation. Neither LP nor dynamic programming is needed -- we can indeed solve this problem optimally in polynomial time via a simple dynamic programming when $D$ is polynomially bounded by $n$. (Hint: The problem is not as obvious as it looks. Consider `guessing' the most expensive pump $i^*$ used by the optimal solution. For the correct guess, you can safely discard all items of cost more than $w_{i^*}$.)
+\item Let's consider the following IP for this problem.
+\begin{align*}
+\min \sum_{i \in [n]} w_i x_i & \\
+\sum_{i \in [n]} s_i x_i &\geq D \\
+x_i &\in \{0, 1\} && i \in [n]
+\end{align*}
+\begin{enumerate}[label=\roman*.]
+\item We can relax this IP to an LP by replacing $x_i \in \{0,1\}$ with $x_i \in [0,1]$. Show that this LP has an integrality gap of at least $\Omega(D)$. You should be able to show a bad integrality gap even for an instnace with $n = 1$.
+\item Consider the following modified IP with each $s_i$ capped at $D$. Argue that this IP is a valid relaxation. In general, you need to show that for any instance $I$, $\OPT_{IP}(I) \leq \OPT$, but here it suffices to show that any feasible (integral) solution for the original problem satisfies all IP constraints.
+\begin{align*}
+\min \sum_{i \in [n]} w_i x_i & \\
+\sum_{i \in [n]} \min\{s_i, D\} \cdot x_i &\geq D \\
+x_i &\in \{0, 1\} && i \in [n]
+\end{align*}
+As before, we can obtain an LP relaxation by allowing $x_i \in [0,1]$. Show that this LP still has an integrality gap of at least $\Omega(D)$.
+\end{enumerate}
+\item We will strengthen the LP as follows. Consider the following IP where $s(A) := \sum_{i \in A} s_i$.
+\begin{align*}
+\min \sum_{i \in [n]} w_i x_i & \\
+\sum_{i \in [n] \setminus A} \min\{s_i, \max\{D - s(A), 0\}\} \cdot x_i &\geq D - s(A) && A \subseteq [n] \\
+x_i &\in \{0, 1\} && i \in [n]
+\end{align*}
+Show that this IP formulation is valid. That is, show that any feasible (integral) solution satisfies all constraints. Note that there are exponentially many constraints that need to be satisfied.
+\item As before, we get an LP relaxation by allowing $x_i \in [0,1]$. Show that you can solve this LP in polynomial time in $n$. In other words, show a separation oracle: for any $x_i$, show how to find a violated constraint in polynomial time in $n$ if such a constraint exists.
+\begin{enumerate}[label=\roman*.]
+\item Explain that the constraint is satisfied for all $A$ with $s(A) \geq D$ if $x_i \geq 0$. One line answer is sufficient.
+\item Consider any fixed integer $0 \leq k \leq D$ and any $0 \leq x_i \leq 1$, $x_i \in [n]$. We want to see if there is $A$ with $s(A) = k$ for which the constraint is violated. Then, note that the constraint can be rewritten as
+\[
+\sum_{i \in [n]} \min\{s_i, D - k\} \cdot x_i - (D - k) \geq \sum_{i \in A} \min\{s_i, D - k\} \cdot x_i.
+\]
+Do you see the left-hand-side is fixed (does not depend on $A$)? Also $\min\{s_i, D-k\} \cdot x_i$ is fixed for each $i$. Note that if the constraint is violated for some $A$ with $s(A) = k$, it must be violated for $A$ with $s(A) = k$ such that $\sum_{i \in A} \min\{s_i, D-k\} \cdot x_i$ is maximized.
+
+Give a dynamic programming that finds such a set $A$. Complete the separation oracle by considering all $k := s(A)$.
+\end{enumerate}
+\item (Extra credit). Show that the last LP has an integrality gap of $O(1)$. Note that you need to show both the upper and lower bounds on the integrality gap.
+
+Hint. To show the upper bound, if $x_i \geq 1/2$, pick $i$. Then, use the constraint for $A = \{i \in [n] \mid x_i \geq 1/2\}$. You will need pick more pumps in addition to $A$.
+\end{enumerate}
+\end{enumerate}
+
+\solution
+
+a)
+
+Write $w(A) := \sum_{i \in A} w_i$ and $s(A) := \sum_{i \in A} s_i$, and assume $s_i > 0$ for all $i$ (pumps with $s_i = 0$ can be discarded).
+Order the pumps by increasing cost, $w_1 \leq w_2 \leq \dots \leq w_n$, and for each $i \in [n]$ let $R_i = [i]$.
+
+\emph{Algorithm.} For each $i$ with $s(R_i) \geq D$, list $R_i$ as $j_1, j_2, \dots$ in non-decreasing order of $w_j / s_j$, let $k$ be the least index with $s(\{j_1, \dots, j_k\}) \geq D$, and set $G_i = \{j_1, \dots, j_k\}$.
+Output the cheapest $G_i$. This takes polynomial time.
+
+\emph{Analysis.} Let $O$ be an optimal solution and $i^* = \max O$, so $O \subseteq R_{i^*}$ and $G_{i^*}$ is defined.
+Write $G_{i^*} = P \cup \{j_k\}$, where $P = \{j_1, \dots, j_{k-1}\}$ has $s(P) < D$.
+
+Since $j_k \in R_{i^*}$ and $i^* \in O$, we have $w_{j_k} \leq w_{i^*} \leq w(O) = \OPT$.
+
+To bound $w(P)$, let $\rho = w_{j_k} / s_{j_k}$.
+Pumps in $P \setminus O$ precede $j_k$ in ratio order, so $w(P \setminus O) \leq \rho\, s(P \setminus O)$.
+Pumps in $O \setminus P$ lie in $R_{i^*} \setminus P = \{j_k, j_{k+1}, \dots\}$, so $w(O \setminus P) \geq \rho\, s(O \setminus P)$.
+Moreover, $s(P \setminus O) = s(P) - s(P \cap O) < D - s(P \cap O) \leq s(O) - s(P\cap O) = s(O \setminus P)$. Hence
+\[
+w(P \setminus O) \leq \rho\, s(P \setminus O) \leq \rho\, s(O \setminus P) \leq w(O \setminus P),
+\]
+and adding $w(P \cap O)$ gives $w(P) \leq \OPT$.
+Therefore the output costs at most $w(G_{i^*}) = w(P) + w_{j_k} \leq 2\,\OPT$.
+
+bi)
+
+If there is just one item of cost $2D$ and size $2D$, a valid LP solution is $x := 1/2$, which has cost $D$, but the only valid integral solution is $x=1$, which has cost $2D$.
+Hence, the integrality gap is $\Omega(D)$.
+
+bii)
+
+For any feasible integral solution, $x$, to the original IP, either there is no $x_i=1$ for an $s_i> D$, or such an $x_i$ exists.
+In the former case, the coefficients for non-zero $x_i$'s is unchanged.
+In the latter case, the constraint is still satisfied, since there is an $x_i=1$ with a coefficient of $D$.
+
+Consider the instance with two pumps, each having cost $D$ and size $2D/3$. 
+The optimal integral solution takes both pumps and has cost $2D$, but a feasible LP solution sets both $x_i$'s to $3/4$, and has cost $3D/2$.
+This gives an integrality gap of $D/2$, which is $\Omega(D)$.
+
+c)
+
+Consider any feasible subset of pumps $P$.
+For any $A\subseteq [n]$, we have that 
+\begin{align*}
+    \sum_{i \in [n] \setminus A} \min\{s_i, \max\{D - s(A), 0\}\} \cdot x_i &= \sum_{i \in P \setminus A} \min\{s_i, \max\{D - s(A), 0\}\}.
+\end{align*}
+If $D-s(A)\leq 0$, all coefficients on the left hand side are non-negative, so the constraint is satisfied.
+Otherwise, $\max\{D-s(A),0\} = D-s(A)$, so the constraint reads
+\begin{align*}
+    \sum_{i \in P \setminus A} \min\{s_i, D - s(A)\} \geq D - s(A).
+\end{align*}
+Since $P$ is feasible, from $s(P) \geq D$ we know that $s(P\setminus A) \geq D-s(A)$.
+Either there is an element of $P\setminus A$ with $s_i\geq D - s(A)$, in which case we are done; otherwise we have that $\sum_{i \in P \setminus A} s_i \geq D-s(A)$, in which case we are also done.
+
+di)
+
+If $s(A)\geq D$, the right hand side of those constraints are $\leq 0$. The coefficients are all nonnegative, so the constraint is satisfied for $x_i\geq 0$.
+
+dii)
+
+We initialize an array $a$ of size $k+1$ with $-\infty$, and with $a[0] = 0$.
+For each iteration $i\in [n]$, the values of the entry $a[j]$ will be the maximum value of $\sum_{i \in A} \min\{s_i, D-k\} \cdot x_i$ for $A\subseteq [i]$.
+In each iteration, we consider the value of adding $i$ to each set with the following update rule: $a[j]\gets \max\{a[j],a[j-s_i] + \min\{s_i, D-k\} \cdot x_i\}$.
+Finally, the value of $a[D]$ gives the maximum value of $\sum_{i \in A} \min\{s_i, D-k\} \cdot x_i$ for $A\subseteq [n]$ such that $s(A) = k$.
+
+There are $n$ iterations, and each iteration updates $k$ values, so the dynamic program runs in polynomial time.
+
+There are $D$ values of $k$, which is polynomial.
+
+\end{document}
